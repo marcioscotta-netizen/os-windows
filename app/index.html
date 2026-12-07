@@ -371,7 +371,7 @@ const tel=v=>{v=dig(v).slice(0,11);return v.length>6?`(${v.slice(0,2)}) ${v.slic
 const brl=n=>(+n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const pm=s=>{s=String(s||"").replace(/[^\d,.]/g,"");if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");return Math.round((parseFloat(s)||0)*100)/100};
 let tT;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),3200)};
-const DAY=864e5,KEY="os-simples";const VERSION="1.2.3";
+const DAY=864e5,KEY="os-simples";const VERSION="1.2.4";
 const vt=o=>o.visita&&o.visita.on?o.visita:null;
 const fDH=t=>{const d=new Date(t);return isNaN(d)?"":`${p2(d.getDate())}/${p2(d.getMonth()+1)} às ${p2(d.getHours())}:${p2(d.getMinutes())}`};
 const vtTxt=o=>{const v=vt(o);if(!v)return "";return `Visita técnica (cobrada à parte)${v.valor?": "+brl(v.valor):""}${v.quando?" · "+fDH(v.quando):""}`};
