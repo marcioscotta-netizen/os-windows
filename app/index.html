@@ -172,6 +172,7 @@ h4{margin:4px 0 10px;font-size:15px;font-weight:800}
 .hero.sm{padding:14px 16px 18px}
 .hero.sm h1{font-size:21px;margin:0}
 #adm{position:fixed;inset:0;background:rgba(14,40,31,.55);z-index:15;display:flex;align-items:center;justify-content:center;padding:20px}#adm[hidden]{display:none}
+#cfm{position:fixed;inset:0;background:rgba(14,40,31,.55);z-index:16;display:flex;align-items:center;justify-content:center;padding:20px}#cfm[hidden]{display:none}
 .mc{background:var(--card);border-radius:22px;padding:22px;width:100%;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .mt{margin:0 0 4px;font-size:19px;font-weight:800}.ms{margin:0 0 14px;color:var(--m);font-size:14px}
 .pin{text-align:center;font-size:22px;letter-spacing:.3em;font-weight:800}.pin::placeholder{letter-spacing:0;font-size:15px;font-weight:600}
@@ -225,7 +226,7 @@ h4{margin:4px 0 10px;font-size:15px;font-weight:800}
 <div id="selbar"></div>
 <div id="lista"></div>
 </div>
-<p class="foot"><button id="zerar">Apagar tudo e começar do zero</button></p>
+
 </section>
 
 <section id="v-form" hidden>
@@ -322,7 +323,8 @@ h4{margin:4px 0 10px;font-size:15px;font-weight:800}
 <div id="bk-conf"></div>
 <label class="main dk" for="bk-file" style="margin:14px 0 10px;cursor:pointer;background:var(--seg);color:var(--k)">Restaurar um backup</label>
 <input type="file" id="bk-file" accept=".json,application/json" hidden>
-</div></div>
+</div>
+<div class="sec" style="margin-top:18px"><h2>Resetar o aplicativo</h2><p class="ms" style="margin:-4px 0 12px;font-size:14px;color:var(--m)">Apaga TODAS as ordens e fotos e recomeça do zero. Vale para todos os aparelhos na nuvem — faça um backup antes.</p><button class="main" id="zerar" style="background:var(--r)">Resetar tudo e começar do zero</button></div></div>
 </div>
 </section>
 <footer class="hero rod"><p class="rn" id="rod-n">Assistência técnica</p><p class="ri" id="rod-i"></p><p class="rl">Ordens de serviço · <span id="ver"></span></p><p class="rc">© <span id="rod-ano">2026</span> ProgramCotta · Todos os direitos reservados</p></footer>
@@ -336,9 +338,10 @@ h4{margin:4px 0 10px;font-size:15px;font-weight:800}
 </div></div>
 </div></div>
 <div id="viewer" hidden><img id="vimg" alt="Foto"><button id="vclose">Fechar</button></div>
+<div id="cfm" hidden role="dialog" aria-labelledby="cfm-t"><div class="mc"><p class="mt" id="cfm-t"></p><p class="ms" id="cfm-m"></p><div class="row2"><div><button class="main dk" id="cfm-no" style="background:var(--seg);color:var(--k);box-shadow:none">Cancelar</button></div><div><button class="main" id="cfm-ok" style="background:var(--r)"></button></div></div></div></div>
 <div id="toast" role="status"></div>
 <input type="file" id="p-antes" accept="image/*" capture="environment" hidden><input type="file" id="p-depois" accept="image/*" capture="environment" hidden>
-<script>/* pdf-lib 1.17.1 embutido para funcionar offline */
+<script>/* pdf-lib embutido */
 !function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t=t||self).PDFLib={})}(this,(function(t){"use strict";
 /*! *****************************************************************************
     Copyright (c) Microsoft Corporation. All rights reserved.
@@ -368,7 +371,7 @@ const tel=v=>{v=dig(v).slice(0,11);return v.length>6?`(${v.slice(0,2)}) ${v.slic
 const brl=n=>(+n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const pm=s=>{s=String(s||"").replace(/[^\d,.]/g,"");if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");return Math.round((parseFloat(s)||0)*100)/100};
 let tT;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),3200)};
-const DAY=864e5,KEY="os-simples";const VERSION="1.1.0";
+const DAY=864e5,KEY="os-simples";const VERSION="1.2.3";
 const vt=o=>o.visita&&o.visita.on?o.visita:null;
 const fDH=t=>{const d=new Date(t);return isNaN(d)?"":`${p2(d.getDate())}/${p2(d.getMonth()+1)} às ${p2(d.getHours())}:${p2(d.getMinutes())}`};
 const vtTxt=o=>{const v=vt(o);if(!v)return "";return `Visita técnica (cobrada à parte)${v.valor?": "+brl(v.valor):""}${v.quando?" · "+fDH(v.quando):""}`};
@@ -541,11 +544,13 @@ let DB=null,CLOUD=false,applyingRemote=false,cloudLast={};
 function cloudStatus(s){const el=$("cloud");if(!el)return;const M={on:["☁ Sincronizado","on"],off:["⚠ Sem nuvem","off"],sync:["☁ Conectando…","sync"]},m=M[s]||M.off;el.textContent=m[0];el.className="cloud "+m[1];}
 function sani(o){return JSON.parse(JSON.stringify(o))}
 function loadFB(cb){if(window.firebase&&window.firebase.firestore)return cb();const base="https://cdn.jsdelivr.net/npm/firebase@"+FBVER+"/",files=["firebase-app-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js"];let i=0;(function next(){if(i>=files.length)return cb();const s=document.createElement("script");s.src=base+files[i++];s.onload=next;s.onerror=()=>cb(new Error("fb"));document.head.appendChild(s)})();}
-function cloudInit(){loadFB(err=>{if(err||!window.firebase){CLOUD=false;cloudStatus("off");return}try{firebase.initializeApp(FBCONF);DB=firebase.firestore();try{DB.settings({experimentalForceLongPolling:true,useFetchStreams:false})}catch(e){}try{DB.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}CLOUD=true;cloudStatus("sync");try{firebase.auth().signInAnonymously().catch(()=>{})}catch(e){}cloudStart();}catch(e){CLOUD=false;cloudStatus("off")}});}
+function cloudInit(){loadFB(err=>{if(err||!window.firebase){CLOUD=false;cloudStatus("off");return}try{firebase.initializeApp(FBCONF);DB=firebase.firestore();try{DB.settings({experimentalAutoDetectLongPolling:true})}catch(e){}try{DB.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}CLOUD=true;cloudStatus("sync");try{firebase.auth().signInAnonymously().catch(()=>{})}catch(e){}cloudStart();}catch(e){CLOUD=false;cloudStatus("off")}});}
 function cloudStart(){
- try{cloudPushAll()}catch(e){}
+ let first=true;
  DB.collection("ordens").onSnapshot(snap=>{
-  applyingRemote=true;const arr=[];snap.forEach(d=>arr.push(d.data()));
+  const map={};snap.forEach(d=>{const o=d.data();map[o.n]=o});
+  if(first){first=false;L.forEach(o=>{if(!(o.n in map)){const c=sani(o);DB.collection("ordens").doc(String(o.n)).set(c).catch(()=>{});map[o.n]=o}})}
+  applyingRemote=true;const arr=Object.keys(map).map(k=>map[k]);
   L.length=0;arr.forEach(o=>L.push(o));cloudLast={};arr.forEach(o=>cloudLast[o.n]=JSON.stringify(sani(o)));
   try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}
   applyingRemote=false;cloudStatus("on");
@@ -599,7 +604,11 @@ $("lista").addEventListener("click",e=>{if(e.target.closest("[data-lim]")){SIN="
 $("selbar").addEventListener("click",e=>{
  if(e.target.closest("#selon")){SELMODE=true;selSet.clear();selArm=0;home();return}
  if(e.target.closest("#seloff")){SELMODE=false;selSet.clear();selArm=0;home();return}
- if(e.target.closest("#seldel")){if(!selSet.size)return;ALVO="selx";$("adm").hidden=false;admModo(getSenha()?"pedir":"criar");return}});
+ if(e.target.closest("#seldel")){if(!selSet.size)return;ask("Excluir "+selSet.size+" OS","Tem certeza? Não terá volta.","Excluir",()=>{const ns=[...selSet];for(const n of ns){const o=L.find(x=>x.n===n);if(o)(o.fotos||[]).forEach(f=>delPhoto(f.id))}L=L.filter(x=>!selSet.has(x.n));SELMODE=false;selSet.clear();save();home();toast(ns.length+" OS excluída"+(ns.length==1?"":"s"))});return}});
+let ASKFN=null;
+function ask(t,m,okLabel,onOk){$("cfm-t").textContent=t;$("cfm-m").textContent=m;const _k=$("cfm-ok");_k.textContent=okLabel||"Confirmar";ASKFN=onOk;$("cfm").hidden=false}
+$("cfm-no").addEventListener("click",()=>{$("cfm").hidden=true;ASKFN=null});
+$("cfm-ok").addEventListener("click",()=>{$("cfm").hidden=true;const _f=ASKFN;ASKFN=null;if(_f)try{_f()}catch(e){}});
 /* senha de administrador cadastrada pelo usuário */
 const AK=KEY+"-adm";let AM="",ALVO="apagar";
 /* senha mestra do dono: reseta a senha de administrador (vale sempre) */
@@ -618,7 +627,7 @@ function admModo(m){AM=m;$("adm-err").textContent="";const ok=$("adm-ok");
  else{const T={apagar:["Apagar todas as OS","Isso apaga todas as ordens de serviço, as fotos e a senha deste aparelho. Digite a senha de administrador.","Apagar tudo",1],cfg:["Configurações da loja","Digite a senha de administrador para abrir as configurações.","Entrar",0],excluir:[`Excluir a OS ${O?O.n:""}`,`Isso apaga a OS ${O?O.n:""} de ${O?O.cli:""} e as fotos dela. Digite a senha de administrador.`,"Excluir OS",1],selx:["Excluir as OS selecionadas",`Isso apaga as ${selSet.size} OS selecionadas e as fotos delas. Digite a senha de administrador.`,"Excluir",1]}[ALVO];$("adm-t").textContent=T[0];$("adm-s").textContent=T[1];$("adm-f").innerHTML=campo("adm-in","Senha");ok.textContent=T[2];ok.style.background=T[3]?"var(--r)":"";$("adm-tr").hidden=$("adm-esq").hidden=false}
  setTimeout(()=>{const f=$("adm-f").querySelector("input");if(f)f.focus()},50)}
 const fechaSenha=()=>{if(ALVO==="inicio"&&!getSenha())return;$("adm").hidden=true;$("adm-f").innerHTML="";$("adm-no").parentNode.hidden=false};
-$("zerar").addEventListener("click",()=>{ALVO="apagar";$("adm").hidden=false;admModo(getSenha()?"pedir":"criar")});
+$("zerar").addEventListener("click",()=>{ask("Resetar tudo?","Apaga TODAS as ordens e fotos, em todos os aparelhos.","Resetar",()=>{ask("Tem certeza mesmo?","Esta ação é definitiva e não tem volta.","Apagar tudo",()=>{L.forEach(o=>(o.fotos||[]).forEach(f=>delPhoto(f.id)));L=[];save();home();toast("Tudo apagado")})})});
 $("adm-no").addEventListener("click",()=>{if(AM==="trocar")admModo("pedir");else fechaSenha()});
 $("adm-tr").addEventListener("click",()=>admModo("trocar"));
 $("adm-esq").addEventListener("click",()=>{const f=$("adm-in")||$("adm-at");$("adm-s").innerHTML='Perdeu a senha? Digite a <b>chave mestra do dono</b> para cadastrar uma nova.<br>Não tem a chave? Fale com o suporte: <a href="https://wa.me/5511970259114?text=Ol%C3%A1%2C%20preciso%20resetar%20a%20senha%20do%20meu%20app%20de%20ordem%20de%20servi%C3%A7o." target="_blank" rel="noopener" style="color:var(--ad);font-weight:800;white-space:nowrap">📱 (11) 97025-9114</a><br><span style="display:block;margin-top:8px;font-size:12px;color:var(--m)">⚠️ A senha cadastrada é de responsabilidade do usuário. Em caso de esquecimento, o proprietário do app não se responsabiliza. Para obter a chave mestra será cobrada uma taxa.</span>';$("adm-err").textContent="";if(f){f.placeholder="Senha mestra";f.value="";f.focus()}});
@@ -772,7 +781,7 @@ $("act").addEventListener("click",e=>{const o=O,b=e.target.closest("button");if(
 function goHome(t){FIL="and";SIN="";SELMODE=false;selSet.clear();selArm=0;$("q").value="";home();toast(t)}
 $("oback").addEventListener("click",()=>{keepAct();home()});
 $("oedit").addEventListener("click",()=>{keepAct();form(O)});
-$("odel").addEventListener("click",()=>{keepAct();ALVO="excluir";$("adm").hidden=false;admModo(getSenha()?"pedir":"criar")});
+$("odel").addEventListener("click",()=>{if(!O)return;ask("Excluir a OS "+O.n,"Tem certeza? Esta ação não tem volta.","Excluir",()=>{const o=O;(o.fotos||[]).forEach(f=>delPhoto(f.id));L=L.filter(x=>x!==o);save();goHome("OS "+o.n+" excluída")})});
 
 /* ===== PDF + WhatsApp em um toque ===== */
 const recMsg=o=>fillMsg(getTpl("rec"),o);
@@ -801,7 +810,7 @@ async function sendDoc(o,k,btn){if(!btn||btn.disabled)return;const old=btn.textC
 const abreCfg=()=>{$("lj-r").value=regras().join("\n");$("lj-n").value=LOJA.n||"";$("lj-t").value=tel(LOJA.t||"");$("lj-e").value=LOJA.e||"";$("lj-c").value=LOJA.c||"";$("m-ent").value=getTpl("ent");$("m-orc").value=getTpl("orc");$("m-pronto").value=getTpl("pronto");$("m-rec").value=getTpl("rec");$("p-tit-ent").value=getPdf("tit_ent");$("p-tit-orc").value=getPdf("tit_orc");$("p-tit-rec").value=getPdf("tit_rec");$("p-receb").value=getPdf("receb");$("p-aprov").value=getPdf("aprov");$("p-recibo").value=getPdf("recibo_frase");$("p-ass-cli").value=getPdf("ass_cliente");$("p-ass-loja").value=getPdf("ass_loja");$("p-rodape").value=getPdf("rodape");bkInfo();rlogo();cfgTab("loja");show("cfg")};
 function cfgTab(t){document.querySelectorAll("#cfgtabs button").forEach(x=>x.classList.toggle("on",x.dataset.ct===t));document.querySelectorAll("#v-cfg .ctab").forEach(d=>d.hidden=d.dataset.ctp!==t)}
 $("cfgtabs").addEventListener("click",e=>{const b=e.target.closest("[data-ct]");if(b){cfgTab(b.dataset.ct);window.scrollTo({top:0})}});
-$("cfg").addEventListener("click",()=>{ALVO="cfg";$("adm").hidden=false;admModo(getSenha()?"pedir":"criar")});
+$("cfg").addEventListener("click",()=>abreCfg());
 $("lj-t").addEventListener("input",e=>e.target.value=tel(e.target.value));
 $("cback").addEventListener("click",home);
 $("lj-rp").addEventListener("click",()=>{$("lj-r").value=REGRAS_PADRAO.join("\n");toast("Regras padrão de volta. Toque em Salvar")});
